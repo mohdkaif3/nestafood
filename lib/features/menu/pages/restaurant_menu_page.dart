@@ -58,15 +58,15 @@ class RestaurantMenuPage extends StatelessWidget {
   Widget _buildMenuContent(BuildContext context, MenuLoaded state) {
     return Column(
       children: [
-        // Make sure all widgets have proper constraints
+
         RestaurantHeader(restaurant: state.restaurant),
         const SizedBox(height: 8),
          MenuSearchBar(),
         const MenuCategoryTabs(),
         Expanded( // This ensures the grid takes available space
-          child: MenuItemsGrid(menuItems: state.filteredItems),
+          child: MenuItemsGrid(),
         ),
-        CartSummaryBar(cartItems: state.cartItems),
+        CartSummaryBar(),
       ],
     );
   }
