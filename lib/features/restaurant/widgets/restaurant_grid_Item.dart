@@ -1,8 +1,5 @@
-// restaurant_grid_item.dart
 import 'package:flutter/material.dart';
-
 import '../../../data/models/restaurant_model.dart';
-
 
 class RestaurantGridItem extends StatelessWidget {
   final Restaurant restaurant;
@@ -28,11 +25,17 @@ class RestaurantGridItem extends StatelessWidget {
             // Restaurant image
             ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-              child: Image.network(
-                restaurant.imageUrl ?? 'https://via.placeholder.com/150',
+              child:  Container(
                 height: 120,
                 width: double.infinity,
-                fit: BoxFit.cover,
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                  color: Colors.grey[200],
+                  image: DecorationImage(
+                    image: AssetImage(restaurant.imageUrl),
+                    fit: BoxFit.cover,
+                  ),
+                ),
               ),
             ),
             Padding(
@@ -67,7 +70,7 @@ class RestaurantGridItem extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        restaurant.rating?.toStringAsFixed(1) ?? '4.0',
+                        restaurant.rating.toStringAsFixed(1) ?? '4.0',
                         style: const TextStyle(fontSize: 12),
                       ),
                     ],

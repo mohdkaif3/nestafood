@@ -17,137 +17,251 @@ class DeliveryAddressForm extends StatelessWidget {
         _addressController.text = state.deliveryAddress;
         _instructionsController.text = state.deliveryInstructions;
 
-        return Card(
-          elevation: 2,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Delivery Address',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _addressController,
-                  decoration: InputDecoration(
-                    labelText: 'Delivery Address',
-                    border: const OutlineInputBorder(),
-                    errorText: state.validationErrors['address'],
-                    suffixIcon: IconButton(
-                      icon: const Icon(Icons.location_on),
-                      onPressed: () => _showAddressSuggestions(context),
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).primaryColor.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.location_on_outlined,
+                      color: Theme.of(context).primaryColor,
+                      size: 20,
                     ),
                   ),
-                  maxLines: 2,
-                  onChanged: (value) {
-                    context.read<CheckoutBloc>().add(UpdateDeliveryAddress(value));
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _instructionsController,
-                  decoration: const InputDecoration(
-                    labelText: 'Delivery Instructions (Optional)',
-                    border: OutlineInputBorder(),
-                    hintText: 'e.g., Leave at door, Ring bell, etc.',
+                  const SizedBox(width: 12),
+                  const Text(
+                    'Delivery Address',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black87,
+                    ),
                   ),
-                  maxLines: 2,
-                  onChanged: (value) {
-                    context.read<CheckoutBloc>().add(UpdateDeliveryInstructions(value));
-                  },
-                ),
-                const SizedBox(height: 8),
-                _buildAddressSuggestions(),
-              ],
-            ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              _buildAddressField(context, state),
+              const SizedBox(height: 16),
+              _buildInstructionsField(context),
+              const SizedBox(height: 16),
+              _buildAddressSuggestions(context),
+            ],
           ),
         );
       },
     );
   }
 
-  Widget _buildAddressSuggestions() {
+  Widget _buildAddressField(BuildContext context, CheckoutState state) {
+    return TextFormField(
+      controller: _addressController,
+      maxLines: 2,
+      style: const TextStyle(fontSize: 16),
+      decoration: InputDecoration(
+        labelText: 'Delivery Address',
+        labelStyle: const TextStyle(color: Colors.grey),
+        prefixIcon: const Icon(Icons.home, color: Colors.grey),
+        suffixIcon: IconButton(
+          icon: Icon(Icons.location_searching, color: Theme.of(context).primaryColor),
+          onPressed: () => _showAddressSuggestions(context),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Colors.grey),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor, width: 2),
+        ),
+        errorText: state.validationErrors['address'],
+        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+      ),
+      onChanged: (value) {
+        context.read<CheckoutBloc>().add(UpdateDeliveryAddress(value));
+      },
+    );
+  }
+
+  Widget _buildInstructionsField(BuildContext context) {
+    return TextFormField(
+      controller: _instructionsController,
+      maxLines: 2,
+      style: const TextStyle(fontSize: 16),
+      decoration: InputDecoration(
+        labelText: 'Delivery Instructions (Optional)',
+        labelStyle: const TextStyle(color: Colors.grey),
+        prefixIcon: const Icon(Icons.note_add, color: Colors.grey),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Colors.grey),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Theme.of(context).primaryColor, width: 2),
+        ),
+        hintText: 'e.g., Leave at door, Ring bell, etc.',
+        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+      ),
+      onChanged: (value) {
+        context.read<CheckoutBloc>().add(UpdateDeliveryInstructions(value));
+      },
+    );
+  }
+
+  Widget _buildAddressSuggestions(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 8),
         const Text(
-          'Suggested Addresses:',
-          style: TextStyle(fontSize: 14, color: Colors.grey),
+          'Quick Addresses:',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
+          runSpacing: 8,
           children: [
-            _buildAddressChip('123 Main St, City, State 12345'),
-            _buildAddressChip('456 Park Ave, City, State 12345'),
-            _buildAddressChip('789 Broadway, City, State 12345'),
+            _buildAddressChip(context, '🏠 Home', '123 Main St, City, State 12345'),
+            _buildAddressChip(context, '💼 Work', '456 Park Ave, City, State 12345'),
+            _buildAddressChip(context, '📍 Other', '789 Broadway, City, State 12345'),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildAddressChip(String address) {
+  Widget _buildAddressChip(BuildContext context, String label, String address) {
     return GestureDetector(
       onTap: () {
         _addressController.text = address;
+        context.read<CheckoutBloc>().add(UpdateDeliveryAddress(address));
       },
-      child: Chip(
-        label: Text(
-          address.length > 20 ? '${address.substring(0, 20)}...' : address,
-          style: const TextStyle(fontSize: 12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.grey[50],
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.grey[300]!),
         ),
-        backgroundColor: Colors.grey[100],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Colors.black87,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   void _showAddressSuggestions(BuildContext context) {
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Select Delivery Address'),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.home),
-                title: const Text('Home Address'),
-                subtitle: const Text('123 Main St, City, State 12345'),
-                onTap: () {
-                  context.read<CheckoutBloc>().add(const UpdateDeliveryAddress('123 Main St, City, State 12345'));
-                  Navigator.pop(context);
-                },
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
               ),
-              ListTile(
-                leading: const Icon(Icons.work),
-                title: const Text('Work Address'),
-                subtitle: const Text('456 Park Ave, City, State 12345'),
-                onTap: () {
-                  context.read<CheckoutBloc>().add(const UpdateDeliveryAddress('456 Park Ave, City, State 12345'));
-                  Navigator.pop(context);
-                },
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Select Delivery Address',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
               ),
-              ListTile(
-                leading: const Icon(Icons.location_city),
-                title: const Text('Other Address'),
-                subtitle: const Text('789 Broadway, City, State 12345'),
-                onTap: () {
-                  context.read<CheckoutBloc>().add(const UpdateDeliveryAddress('789 Broadway, City, State 12345'));
-                  Navigator.pop(context);
-                },
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 20),
+            _buildAddressOption(
+              context,
+              Icons.home_filled,
+              'Home Address',
+              '123 Main St, City, State 12345',
+              Colors.blue,
+            ),
+            _buildAddressOption(
+              context,
+              Icons.work,
+              'Work Address',
+              '456 Park Ave, City, State 12345',
+              Colors.green,
+            ),
+            _buildAddressOption(
+              context,
+              Icons.location_city,
+              'Other Address',
+              '789 Broadway, City, State 12345',
+              Colors.orange,
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildAddressOption(
+      BuildContext context,
+      IconData icon,
+      String title,
+      String address,
+      Color color,
+      ) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: ListTile(
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.1),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: color),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(
+          address,
+          style: const TextStyle(fontSize: 14),
+        ),
+        trailing: Icon(Icons.chevron_right, color: Colors.grey[400]),
+        onTap: () {
+          _addressController.text = address;
+          context.read<CheckoutBloc>().add(UpdateDeliveryAddress(address));
+          Navigator.pop(context);
+        },
       ),
     );
   }

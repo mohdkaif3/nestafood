@@ -28,7 +28,8 @@ class MenuItemCard extends StatelessWidget {
             height: 120,
             width: double.infinity,
             decoration: BoxDecoration(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(12)),
               color: Colors.grey[200],
               image: DecorationImage(
                 image: AssetImage(menuItem.imageUrl),
@@ -45,7 +46,8 @@ class MenuItemCard extends StatelessWidget {
                     children: [
                       if (menuItem.isVegetarian)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.green,
                             borderRadius: BorderRadius.circular(4),
@@ -62,7 +64,8 @@ class MenuItemCard extends StatelessWidget {
                       if (menuItem.isSpicy) ...[
                         const SizedBox(width: 4),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.red,
                             borderRadius: BorderRadius.circular(4),
@@ -90,29 +93,38 @@ class MenuItemCard extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    menuItem.name,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  // Text content section
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        menuItem.name,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        menuItem.description,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey[600],
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    menuItem.description,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const Spacer(),
+
+                  // Price and cart button section
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         '\$${menuItem.price.toStringAsFixed(2)}',
@@ -121,6 +133,7 @@ class MenuItemCard extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                           color: Colors.green,
                         ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                       _buildAddToCartButton(context),
                     ],
@@ -135,47 +148,82 @@ class MenuItemCard extends StatelessWidget {
   }
 
   Widget _buildAddToCartButton(BuildContext context) {
+    const double size = 32.0;
+    const double iconSize = 16.0;
+    final Color primaryColor = Theme.of(context).primaryColor;
+
+
     if (cartQuantity == 0) {
+      // 1. SHOW SINGLE ADD ICON
       return Container(
-        width: 32,
-        height: 32,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
-          color: Theme.of(context).primaryColor,
+          color: primaryColor,
           shape: BoxShape.circle,
         ),
         child: IconButton(
-          icon: const Icon(Icons.add, color: Colors.white, size: 16),
+          icon: const Icon(Icons.add, color: Colors.white, size: iconSize),
           padding: EdgeInsets.zero,
+          constraints: BoxConstraints.tightFor(width: size, height: size),
           onPressed: onAddToCart,
         ),
       );
     } else {
-      return Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).primaryColor,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.remove, color: Colors.white, size: 16),
-              padding: EdgeInsets.zero,
-              onPressed: () => onUpdateCart(cartQuantity - 1),
-            ),
-            Text(
-              cartQuantity.toString(),
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+      // 2. SHOW QUANTITY STEPPER (MINUS, QUANTITY, PLUS)
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(size / 2),
+        child: Container(
+          height: size,
+          // Set color explicitly for the whole control
+          color: primaryColor,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Minus Button (Left side)
+              GestureDetector(
+                onTap: () => onUpdateCart(cartQuantity - 1),
+                child: Container(
+                  width: size,
+                  height: size,
+                  // Background color is handled by the parent ClipRRect container,
+                  // ensuring seamless color across the row.
+                  child: const Icon(
+                    Icons.remove,
+                    color: Colors.white,
+                    size: iconSize,
+                  ),
+                ),
               ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.add, color: Colors.white, size: 16),
-              padding: EdgeInsets.zero,
-              onPressed: () => onUpdateCart(cartQuantity + 1),
-            ),
-          ],
+
+              // Quantity Text (Central non-clickable part)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Text(
+                  cartQuantity.toString(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+
+              // Add Button (Right side)
+              GestureDetector(
+                onTap: () => onUpdateCart(cartQuantity + 1),
+                child: Container(
+                  width: size,
+                  height: size,
+                  child: const Icon(
+                    Icons.add,
+                    color: Colors.white,
+                    size: iconSize,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

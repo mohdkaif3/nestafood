@@ -35,74 +35,71 @@ class OrderSummaryCard extends StatelessWidget {
             final discount = checkoutState.discountAmount;
             final grandTotal = subtotal + deliveryFee + taxAmount - discount;
 
-            return Card(
-              elevation: 2,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Order Summary',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Order Summary',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                     ),
-                    const SizedBox(height: 16),
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: items.length,
-                      itemBuilder: (context, index) {
-                        final item = items[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                flex: 2,
-                                child: Text(
-                                  item.menuItem.name,
-                                  style: const TextStyle(fontSize: 14),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                  ),
+                  const SizedBox(height: 16),
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: Text(
+                                item.menuItem.name,
+                                style: const TextStyle(fontSize: 14),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              Expanded(
-                                child: Text(
-                                  'Qty: ${item.quantity}',
-                                  style: const TextStyle(fontSize: 14, color: Colors.grey),
-                                  textAlign: TextAlign.center,
-                                ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                'Qty: ${item.quantity}',
+                                style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                textAlign: TextAlign.center,
                               ),
-                              Expanded(
-                                child: Text(
-                                  '\$${item.totalPrice.toStringAsFixed(2)}',
-                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                                  textAlign: TextAlign.right,
-                                ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                '\$${item.totalPrice.toStringAsFixed(2)}',
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                textAlign: TextAlign.right,
                               ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                    const Divider(),
-                    _buildSummaryRow('Subtotal', subtotal),
-                    _buildSummaryRow('Delivery Fee', deliveryFee),
-                    _buildSummaryRow('Tax (8%)', taxAmount),
-                    if (discount > 0) _buildSummaryRow('Discount', -discount, isDiscount: true),
-                    const Divider(),
-                    _buildSummaryRow(
-                      'Total',
-                      grandTotal,
-                      isTotal: true,
-                    ),
-                    const SizedBox(height: 16),
-                    _buildPromoCodeField(context, checkoutState),
-                  ],
-                ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(),
+                  _buildSummaryRow('Subtotal', subtotal),
+                  _buildSummaryRow('Delivery Fee', deliveryFee),
+                  _buildSummaryRow('Tax (8%)', taxAmount),
+                  if (discount > 0) _buildSummaryRow('Discount', -discount, isDiscount: true),
+                  const Divider(),
+                  _buildSummaryRow(
+                    'Total',
+                    grandTotal,
+                    isTotal: true,
+                  ),
+                  const SizedBox(height: 16),
+                  _buildPromoCodeField(context, checkoutState),
+                ],
               ),
             );
           },

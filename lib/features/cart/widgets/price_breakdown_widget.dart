@@ -2,41 +2,39 @@ import 'package:flutter/material.dart';
 import '../../../../data/models/cart_item_model.dart';
 
 class PriceBreakdownWidget extends StatelessWidget {
-  final List<CartItem> items;
+  final double subtotal;
+  final double deliveryFee;
+  final double taxAmount;
+  final double discountAmount;
+  final double grandTotal;
 
-  const PriceBreakdownWidget({super.key, required this.items});
-
-  double get subtotal => items.fold(0.0, (sum, item) => sum + item.totalPrice);
-  double get deliveryFee => 2.99;
-  double get taxAmount => subtotal * 0.08; // 8% tax
-  double get grandTotal => subtotal + deliveryFee + taxAmount;
+  const PriceBreakdownWidget({
+    super.key,
+    required this.subtotal,
+    required this.deliveryFee,
+    required this.taxAmount,
+    required this.discountAmount,
+    required this.grandTotal,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey[300]!),
-        borderRadius: BorderRadius.circular(12),
-      ),
       child: Column(
         children: [
-          _buildPriceRow('Subtotal', subtotal, context),
-          _buildPriceRow('Delivery Fee', deliveryFee, context),
-          _buildPriceRow('Tax (8%)', taxAmount, context),
+          _buildPriceRow('Subtotal', subtotal),
+          _buildPriceRow('Delivery Fee', deliveryFee),
+          _buildPriceRow('Tax', taxAmount),
+          if (discountAmount > 0) _buildPriceRow('Discount', -discountAmount),
           const Divider(),
-          _buildPriceRow(
-            'Total',
-            grandTotal,
-            context,
-            isTotal: true,
-          ),
+          _buildPriceRow('Total', grandTotal, isTotal: true),
         ],
       ),
     );
   }
 
-  Widget _buildPriceRow(String label, double amount, BuildContext context, {bool isTotal = false}) {
+  Widget _buildPriceRow(String label, double amount, {bool isTotal = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -44,16 +42,15 @@ class PriceBreakdownWidget extends StatelessWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            style: TextStyle(
               fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-              color: isTotal ? Colors.black : Colors.grey[600],
             ),
           ),
           Text(
             '\$${amount.toStringAsFixed(2)}',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            style: TextStyle(
               fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-              color: isTotal ? Theme.of(context).primaryColor : Colors.black,
+              color: amount < 0 ? Colors.red : Colors.black,
             ),
           ),
         ],

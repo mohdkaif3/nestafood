@@ -12,7 +12,7 @@ abstract class RestaurantRepository {
 class MockRestaurantRepository implements RestaurantRepository {
   @override
   Future<List<Restaurant>> getRestaurants() async {
-    await Future.delayed(const Duration(seconds: 1)); // Simulate network delay
+    await Future.delayed(const Duration(seconds: 1));
     return mockRestaurants;
   }
 

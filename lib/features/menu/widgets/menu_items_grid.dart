@@ -6,7 +6,9 @@ import '../bloc/menu_state.dart';
 import 'menu_item_card.dart';
 
 class MenuItemsGrid extends StatelessWidget {
-  const MenuItemsGrid({super.key});
+  final String restaurantId;
+
+  const MenuItemsGrid({super.key, required this.restaurantId});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,6 @@ class MenuItemsGrid extends StatelessWidget {
                 ElevatedButton(
                   onPressed: () {
                     // Retry loading menu
-                    final restaurantId = (state as MenuLoaded).restaurant.id;
                     context.read<MenuBloc>().add(LoadMenu(restaurantId));
                   },
                   child: const Text('Retry'),
@@ -60,34 +61,37 @@ class MenuItemsGrid extends StatelessWidget {
             );
           }
 
-          return GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
-              childAspectRatio: 0.8,
-            ),
-            itemCount: state.filteredItems.length,
-            itemBuilder: (context, index) {
-              final menuItem = state.filteredItems[index];
-              final cartQuantity = state.cartItems[menuItem.id] ?? 0;
+          return SingleChildScrollView(
+            child: GridView.builder(
+              shrinkWrap: true,
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                childAspectRatio: 0.7,
+              ),
+              itemCount: state.filteredItems.length,
+              itemBuilder: (context, index) {
+                final menuItem = state.filteredItems[index];
+                final cartQuantity = state.cartItems[menuItem.id] ?? 0;
 
-              return MenuItemCard(
-                menuItem: menuItem,
-                cartQuantity: cartQuantity,
-                onAddToCart: () {
-                  context.read<MenuBloc>().add(
-                    AddToCart(menuItemId: menuItem.id, quantity: 1),
-                  );
-                },
-                onUpdateCart: (newQuantity) {
-                  context.read<MenuBloc>().add(
-                    UpdateCartItem(menuItemId: menuItem.id, quantity: newQuantity),
-                  );
-                },
-              );
-            },
+                return MenuItemCard(
+                  menuItem: menuItem,
+                  cartQuantity: cartQuantity,
+                  onAddToCart: () {
+                    context.read<MenuBloc>().add(
+                      AddToCart(menuItemId: menuItem.id, quantity: 1),
+                    );
+                  },
+                  onUpdateCart: (newQuantity) {
+                    context.read<MenuBloc>().add(
+                      UpdateCartItem(menuItemId: menuItem.id, quantity: newQuantity),
+                    );
+                  },
+                );
+              },
+            ),
           );
         }
 

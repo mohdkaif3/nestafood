@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../bloc/restaurant_bloc.dart';
 import '../bloc/restaurant_event.dart';
 import '../bloc/restaurant_state.dart';
@@ -19,24 +18,51 @@ class RestaurantListPage extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
-            onPressed: () {},
+            onPressed: () {
+              // TODO: Implement search functionality
+            },
           ),
         ],
       ),
-      body: BlocBuilder<RestaurantBloc, RestaurantState>(
-        builder: (context, state) {
-          if (state is RestaurantLoading) {
-            return const RestaurantLoadingShimmer();
-          } else if (state is RestaurantError) {
-            return ErrorRetryWidget(
-              message: state.message,
-              onRetry: () => context.read<RestaurantBloc>().add(LoadRestaurants()),
-            );
-          } else if (state is RestaurantLoaded) {
-            return RestaurantGridView(restaurants: state.restaurants);
-          }
-          return const SizedBox();
-        },
+      body: Column(
+        children: [
+          BlocBuilder<RestaurantBloc, RestaurantState>(
+            builder: (context, state) {
+              String selectedCuisine = 'All';
+              if (state is RestaurantLoaded && state.activeFilter != null) {
+                selectedCuisine = state.activeFilter!;
+              }
+
+              return RestaurantFilters(
+                selectedCuisine: selectedCuisine,
+                onCuisineSelected: (cuisine) {
+                  context.read<RestaurantBloc>().add(
+                    FilterRestaurants(cuisine: cuisine),
+                  );
+                },
+              );
+            },
+          ),
+          Expanded(
+            child: BlocBuilder<RestaurantBloc, RestaurantState>(
+              builder: (context, state) {
+                if (state is RestaurantLoading) {
+                  return const RestaurantLoadingShimmer();
+                } else if (state is RestaurantError) {
+                  return ErrorRetryWidget(
+                    message: state.message,
+                    onRetry: () => context.read<RestaurantBloc>().add(LoadRestaurants()),
+                  );
+                } else if (state is RestaurantLoaded) {
+                  return state.filteredRestaurants.isEmpty
+                      ? const EmptyRestaurantsWidget()
+                      : RestaurantGridView(restaurants: state.filteredRestaurants);
+                }
+                return const SizedBox();
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

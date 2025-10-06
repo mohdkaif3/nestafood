@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:nestafood/features/restaurant/widgets/restaurant_grid_item.dart';
-import '../../../core/widgets/restaurant_card.dart';
 import '../../../data/models/restaurant_model.dart';
 import '../../menu/pages/restaurant_menu_page.dart';
 
@@ -28,7 +27,6 @@ class RestaurantGridView extends StatelessWidget {
         return RestaurantGridItem(
           restaurant: restaurant,
           onTap: () {
-            // Navigate to menu page when restaurant is tapped
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -43,9 +41,7 @@ class RestaurantGridView extends StatelessWidget {
     );
   }
 
-  // If you want to keep the _navigateToMenu method, place it INSIDE the class
   void _navigateToMenu(BuildContext context, Restaurant restaurant) {
-    // For now, just show a snackbar. You'll replace this with actual navigation
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Opening ${restaurant.name} menu...'),
@@ -54,23 +50,24 @@ class RestaurantGridView extends StatelessWidget {
     );
 
     // TODO: Implement navigation to menu page
-    // Navigator.pushNamed(
-    //   context,
-    //   '/menu',
-    //   arguments: restaurant.id
-    // );
+    Navigator.pushNamed(
+      context,
+      '/menu',
+      arguments: restaurant.id
+    );
   }
 }
 
-class RestaurantFilters extends StatefulWidget {
-  const RestaurantFilters({super.key});
+// restaurant_filters.dart
+class RestaurantFilters extends StatelessWidget {
+  final String selectedCuisine;
+  final ValueChanged<String> onCuisineSelected;
 
-  @override
-  State<RestaurantFilters> createState() => _RestaurantFiltersState();
-}
-
-class _RestaurantFiltersState extends State<RestaurantFilters> {
-  String selectedCuisine = 'All';
+   RestaurantFilters({
+    super.key,
+    required this.selectedCuisine,
+    required this.onCuisineSelected,
+  });
 
   final List<String> cuisines = [
     'All',
@@ -100,10 +97,7 @@ class _RestaurantFiltersState extends State<RestaurantFilters> {
               label: Text(cuisine),
               selected: isSelected,
               onSelected: (selected) {
-                setState(() {
-                  selectedCuisine = selected ? cuisine : 'All';
-                });
-                // TODO: Implement filter logic
+                onCuisineSelected(selected ? cuisine : 'All');
               },
               backgroundColor: Colors.grey[100],
               selectedColor: Theme.of(context).primaryColor.withOpacity(0.2),

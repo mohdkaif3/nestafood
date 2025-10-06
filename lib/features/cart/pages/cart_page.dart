@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../checkout/pages/checkout_page.dart';
 import '../bloc/cart_bloc.dart';
 import '../bloc/cart_event.dart';
 import '../bloc/cart_state.dart';
@@ -8,12 +9,17 @@ import '../widgets/cart_items_list.dart';
 import '../widgets/loading_widget.dart';
 import '../widgets/price_breakdown_widget.dart';
 import '../widgets/checkout_button.dart';
+// Assuming you have this import for the Restaurant model
+import '../../../data/models/restaurant_model.dart';
 
 class CartPage extends StatelessWidget {
-  const CartPage({super.key});
+  // 1. Add required Restaurant parameter
+  final Restaurant restaurant;
+  const CartPage({super.key, required this.restaurant}); // 2. Update constructor
 
   @override
   Widget build(BuildContext context) {
+    Future.microtask(() => context.read<CartBloc>().add(LoadCart()));
     return Scaffold(
       appBar: AppBar(
         title: const Text('Your Cart'),
@@ -64,8 +70,20 @@ class CartPage extends StatelessWidget {
                 Expanded(
                   child: CartItemsList(items: state.items),
                 ),
-                PriceBreakdownWidget(items: state.items),
-                CheckoutButton(items: state.items),
+                PriceBreakdownWidget(
+                  subtotal: state.subtotal,
+                  deliveryFee: state.deliveryFee,
+                  taxAmount: state.taxAmount,
+                  discountAmount: state.discountAmount,
+                  grandTotal: state.grandTotal,
+                ),
+                CheckoutButton(
+                  totalAmount: state.grandTotal,
+                  onPressed: () {
+                    // Handle checkout logic
+                    _proceedToCheckout(context, state);
+                  },
+                ),
               ],
             );
           }
@@ -75,6 +93,16 @@ class CartPage extends StatelessWidget {
     );
   }
 
+  void _proceedToCheckout(BuildContext context, CartLoaded state) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        // 3. Pass the restaurant object here
+        builder: (context) => CheckoutPage(restaurant: restaurant),
+      ),
+    );
+  }
+// ... rest of the methods ...
   void _showClearCartDialog(BuildContext context) {
     showDialog(
       context: context,

@@ -23,11 +23,18 @@ void main() {
 
     blocTest<RestaurantBloc, RestaurantState>(
       'emits [RestaurantLoading, RestaurantLoaded] when LoadRestaurants is added',
-      build: () => restaurantBloc,
+      build: () {
+        // Setup mock to return data
+        when(() => mockRepository.getRestaurants()).thenAnswer((_) async => mockRestaurants);
+        return restaurantBloc;
+      },
       act: (bloc) => bloc.add(LoadRestaurants()),
       expect: () => [
         RestaurantLoading(),
-        RestaurantLoaded(restaurants: mockRestaurants),
+        RestaurantLoaded(
+          allRestaurants: mockRestaurants,        // Provide required parameter
+          filteredRestaurants: mockRestaurants,    // Provide required parameter
+        ),
       ],
     );
 

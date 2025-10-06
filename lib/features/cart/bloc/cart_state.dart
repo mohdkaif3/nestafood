@@ -14,44 +14,46 @@ class CartLoading extends CartState {}
 
 class CartLoaded extends CartState {
   final List<CartItem> items;
-  final double totalAmount;
   final double deliveryFee;
-  final double taxAmount;
+  final double taxRate;
   final String? promoCode;
   final double discountAmount;
 
   const CartLoaded({
     required this.items,
-    required this.totalAmount,
     this.deliveryFee = 2.99,
-    this.taxAmount = 0.0,
+    this.taxRate = 0.08, // 8% tax
     this.promoCode,
     this.discountAmount = 0.0,
   });
 
-  double get subtotal => items.fold(0.0, (sum, item) => sum + item.totalPrice);
+  // Remove the redundant totalAmount field and use computed properties
+  double get subtotal => items.fold(0.0, (sum, item) => sum + (item.menuItem.price * item.quantity));
+
+  double get taxAmount => subtotal * taxRate;
+
   double get grandTotal => subtotal + deliveryFee + taxAmount - discountAmount;
+
+  int get totalItemCount => items.fold(0, (sum, item) => sum + item.quantity);
 
   CartLoaded copyWith({
     List<CartItem>? items,
-    double? totalAmount,
     double? deliveryFee,
-    double? taxAmount,
+    double? taxRate,
     String? promoCode,
     double? discountAmount,
   }) {
     return CartLoaded(
       items: items ?? this.items,
-      totalAmount: totalAmount ?? this.totalAmount,
       deliveryFee: deliveryFee ?? this.deliveryFee,
-      taxAmount: taxAmount ?? this.taxAmount,
+      taxRate: taxRate ?? this.taxRate,
       promoCode: promoCode ?? this.promoCode,
       discountAmount: discountAmount ?? this.discountAmount,
     );
   }
 
   @override
-  List<Object> get props => [items, totalAmount, deliveryFee, taxAmount, promoCode ?? '', discountAmount];
+  List<Object> get props => [items, deliveryFee, taxRate, promoCode ?? '', discountAmount];
 }
 
 class CartError extends CartState {

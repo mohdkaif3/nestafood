@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/repositories/restaurant_repository.dart';
+import '../../cart/bloc/cart_bloc.dart';
 import '../bloc/menu_bloc.dart';
 import '../bloc/menu_event.dart';
 import '../bloc/menu_state.dart';
@@ -20,6 +21,7 @@ class RestaurantMenuPage extends StatelessWidget {
     return BlocProvider(
       create: (context) => MenuBloc(
         restaurantRepository: RepositoryProvider.of<RestaurantRepository>(context),
+        cartBloc: context.read<CartBloc>(), // Pass the CartBloc instance
       )..add(LoadMenu(restaurantId)),
       child: Scaffold(
         appBar: AppBar(
@@ -30,7 +32,7 @@ class RestaurantMenuPage extends StatelessWidget {
         ),
         body: BlocBuilder<MenuBloc, MenuState>(
           builder: (context, state) {
-            if (state is MenuLoading) {
+            if (state is MenuInitial || state is MenuLoading) {
               return const Center(child: CircularProgressIndicator());
             } else if (state is MenuError) {
               return Center(
@@ -48,7 +50,7 @@ class RestaurantMenuPage extends StatelessWidget {
             } else if (state is MenuLoaded) {
               return _buildMenuContent(context, state);
             }
-            return const SizedBox(); // This might be causing the issue
+            return const SizedBox();
           },
         ),
       ),
@@ -61,10 +63,10 @@ class RestaurantMenuPage extends StatelessWidget {
 
         RestaurantHeader(restaurant: state.restaurant),
         const SizedBox(height: 8),
-         MenuSearchBar(),
+        MenuSearchBar(),
         const MenuCategoryTabs(),
-        Expanded( // This ensures the grid takes available space
-          child: MenuItemsGrid(),
+        Expanded(
+          child: MenuItemsGrid(restaurantId: restaurantId),
         ),
         CartSummaryBar(),
       ],

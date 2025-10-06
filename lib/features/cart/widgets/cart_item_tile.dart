@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../data/models/cart_item_model.dart';
 import 'quantity_selector.dart';
 
+
 class CartItemTile extends StatelessWidget {
   final CartItem item;
   final Function(int) onQuantityChanged;
@@ -34,13 +35,15 @@ class CartItemTile extends StatelessWidget {
             Container(
               width: 60,
               height: 60,
+
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12)),
                 color: Colors.grey[200],
-              ),
-              child: Icon(
-                Icons.fastfood,
-                color: Colors.grey[400],
+                image: DecorationImage(
+                  image: AssetImage( item.menuItem.imageUrl),
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(width: 12),

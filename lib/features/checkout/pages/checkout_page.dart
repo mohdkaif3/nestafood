@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../data/models/cart_item_model.dart';
+import '../../../data/models/order_model.dart';
+import '../../../data/models/restaurant_model.dart';
+import '../../order/pages/order_confirmation_page.dart';
 import '../bloc/checkout_bloc.dart';
 import '../bloc/checkout_event.dart';
 import '../bloc/checkout_state.dart';
@@ -10,7 +14,8 @@ import '../widgets/place_order_button.dart';
 import '../widgets/contact_information_form.dart';
 
 class CheckoutPage extends StatelessWidget {
-  const CheckoutPage({super.key});
+  final Restaurant restaurant;
+  const CheckoutPage({super.key, required this.restaurant});
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +32,11 @@ class CheckoutPage extends StatelessWidget {
           listener: (context, state) {
             if (state.orderPlaced) {
               // Navigate to order confirmation page
-              _navigateToOrderConfirmation(context, state.orderId);
+              // ✅ FIX: Pass the entire 'state' object, which is CheckoutState
+              _navigateToOrderConfirmation(context, state);
             }
           },
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
             child: Column(
               children: [
                 ContactInformationForm(),
@@ -51,20 +56,39 @@ class CheckoutPage extends StatelessWidget {
     );
   }
 
-  void _navigateToOrderConfirmation(BuildContext context, String orderId) {
-    // TODO: Implement navigation to order confirmation page
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Order $orderId placed successfully!'),
-        backgroundColor: Colors.green,
-        duration: const Duration(seconds: 3),
-      ),
+
+  void _navigateToOrderConfirmation(BuildContext context, CheckoutState state) {
+    // You need to get the actual cart items from your CartBloc or state
+    // For now, using empty list - replace with actual cart items
+    final List<CartItem> cartItems = [];
+
+    // Calculate totals (replace with your actual calculation logic)
+    final double subtotal = cartItems.fold(0.0, (sum, item) => sum + item.totalPrice);
+    final double deliveryFee = restaurant.deliveryFee;
+    final double taxAmount = subtotal * 0.1; // 10% tax example
+    final double totalAmount = subtotal + deliveryFee + taxAmount;
+
+    final Order newOrder = Order(
+      id: state.orderId,
+      restaurant: restaurant,
+      items: cartItems,
+      totalAmount: totalAmount,
+      deliveryAddress: state.deliveryAddress,
+      orderTime: DateTime.now(),
+      status: OrderStatus.confirmed, // Use the enum value, not string
+      paymentMethod: state.paymentMethod,
+      customerName: state.customerName,
+      customerPhone: state.customerPhone,
+      specialInstructions: state.deliveryInstructions,
+      deliveryFee: deliveryFee,
+      taxAmount: taxAmount,
+      discountAmount: state.discountAmount,
     );
 
-    // Clear cart and navigate to confirmation
-    Future.delayed(const Duration(seconds: 2), () {
-      // context.read<CartBloc>().add(ClearCart());
-      // Navigator.pushNamed(context, '/order-confirmation', arguments: orderId);
-    });
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => OrderConfirmationPage(order: newOrder),
+      ),
+    );
   }
 }
